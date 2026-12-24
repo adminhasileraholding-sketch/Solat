@@ -47,7 +47,10 @@ a{color:#F3CD73}
 </form>
 <p class="small"><a href="#" id="lupa">Forgot your password?</a></p>
 <p class="small"><span id="ask">New user?</span> <a href="#" id="sw"><b>Sign up here</b></a></p>
-<div id="in" hidden><p id="who"></p><button class="btn" type="button" id="out">Log keluar</button></div>
+<div id="in" hidden><p id="who"></p>
+<select id="zon" aria-label="Zon" style="width:88%;padding:12px;border-radius:12px;margin:8px 0;font-size:16px"></select>
+<p id="tarikh"></p>
+<div id="waktu" style="width:88%;margin:8px auto;color:#E8D9B0;font-size:18px"></div><button class="btn" type="button" id="out">Log keluar</button></div>
 </div>
 <script>
 const pw=document.getElementById('pw');
@@ -61,7 +64,31 @@ const api=async(a,d)=>{
   const r=await fetch('/api/'+a,d&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});
   const j=await r.json(); if(!r.ok)throw new Error(j.error); return j;
 };
+const zones=['Sandakan','Beluran, Telupid','Lahad Datu, Semporna','Tawau, Kalabakan','Kudat, Kota Marudu','Gunung Kinabalu','Kota Kinabalu, Penampang, Putatan','Keningau, Tambunan','Beaufort, Tenom, Sipitang'];
+zones.forEach((n,i)=>$('zon').add(new Option(n,'SBH0'+(i+1))));
+$('zon').value='SBH07';
+try{$('zon').value=localStorage.getItem('zon')||'SBH07'}catch{}
+const times=async()=>{
+  const z=$('zon').value;
+  $('waktu').textContent='Memuatkan waktu solat...'; $('tarikh').textContent='';
+  try{
+    const t=await api('times?zone='+z);
+    if(z!==$('zon').value)return;
+    const now=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kuching',hour12:false});
+    const list=[['Subuh',t.fajr],['Syuruk',t.syuruk],['Zohor',t.dhuhr],['Asar',t.asr],['Maghrib',t.maghrib],['Isyak',t.isha]];
+    const next=list.findIndex(x=>x[1]>now);
+    $('tarikh').textContent=t.date;
+    $('waktu').replaceChildren(...list.map(([n,v],i)=>{
+      const d=document.createElement('div');
+      d.style.cssText='display:flex;justify-content:space-between;padding:10px 14px;border-radius:10px'+(i===next?';background:#D4A94E;color:#0B1E3A;font-weight:bold':'');
+      d.append(Object.assign(document.createElement('span'),{textContent:n}),Object.assign(document.createElement('span'),{textContent:v.slice(0,5)}));
+      return d;
+    }));
+  }catch{$('waktu').textContent='Waktu solat tidak dapat dimuatkan. Cuba lagi.'}
+};
+$('zon').onchange=()=>{try{localStorage.setItem('zon',$('zon').value)}catch{}times()};
 const show=no=>{
+  if(no)times();
   $('f').hidden=!!no; $('in').hidden=!no;
   document.querySelectorAll('.small').forEach(x=>x.hidden=!!no);
   $('who').textContent=no?'Anda sudah log masuk: +'+no:'';
