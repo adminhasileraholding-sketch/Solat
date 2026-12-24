@@ -22,6 +22,41 @@ li.ok::before{content:"☑ "}
 .small{font-size:14px;margin-top:12px}
 a{color:#F3CD73}
 #msg{min-height:20px;margin-top:8px}
+.masuk .top,.masuk .circle,.masuk .arch>h1,.masuk .arch>p,.masuk .arch>br{display:none}
+.masuk .arch{border-radius:0;margin:0 auto;padding:20px 16px 160px;background:#F4F1E8;min-height:100vh;color:#0B1E3A}
+.masuk #in p{color:#0B1E3A}
+#hero{background:linear-gradient(135deg,#0B1E3A,#1F6F50);color:#fff;border-radius:20px;padding:18px;text-align:left}
+#next{font-size:28px;font-weight:bold;margin:6px 0 2px}
+#waktu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+#waktu div{display:flex;flex-direction:column;background:#fff;border-radius:12px;padding:10px;font-size:15px}
+#in h2{font-size:17px;text-align:left;margin:20px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid a{display:block;background:#fff;color:#0B1E3A;text-decoration:none;border-left:5px solid #1F6F50;border-radius:12px;padding:14px 10px;text-align:left;font-weight:bold}
+#penaja a{border-left-color:#D4A94E}
+.masuk .arch{padding:0 0 120px;background:#F5F5F3;max-width:440px}
+.masuk #in p{margin:4px 0}
+#hero{background:linear-gradient(135deg,#1F6F50,#0B1E3A);border-radius:0;padding:18px 16px 60px;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+#hero b{font-size:20px}
+#kad{margin:-42px 14px 0;background:#fff;border-radius:18px;box-shadow:0 4px 14px #0002;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;position:relative}
+#kad>div:last-child{text-align:right;border-left:1px solid #ddd}
+#hij,#next{font-size:18px;font-weight:bold;color:#8A6414;margin:4px 0}
+.isi{padding:0 14px}
+.bulat{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 0;font-size:13px}
+.bulat button{background:none;border:0;padding:0;color:#222;font-size:13px}
+.bulat span{display:flex;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0002;align-items:center;justify-content:center;font-size:32px}
+.kotak{background:#fff;border-radius:16px;box-shadow:0 3px 10px #0001;padding:14px;text-align:left;margin-top:10px;line-height:1.5}
+#info:empty{display:none}
+#banner{background:linear-gradient(120deg,#3B2A10,#B8860B);color:#fff;font-weight:bold;text-align:center;padding:22px}
+#penaja a{border:0;background:none;color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:440px;margin:auto;background:#fff;display:flex;box-shadow:0 -2px 10px #0002;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;padding:10px 0;font-size:12px;color:#555}
+nav span{display:block;font-size:22px}
+#waktu{grid-template-columns:repeat(5,1fr);gap:5px}
+#waktu div{padding:8px 0;text-align:center;font-size:13px}
+.azan{display:flex;gap:8px;align-items:center;margin:6px 0}
+.azan b{width:70px}
+.azan select{flex:1;padding:8px;border-radius:8px;font-size:15px}
+.azan button{padding:8px 12px;border-radius:8px;border:1px solid #1F6F50;background:#fff;color:#1F6F50}
 </style></head>
 <body>
 <div class="top"><span id="ttl">Login</span><span>Skip &gt;</span></div>
@@ -47,10 +82,28 @@ a{color:#F3CD73}
 </form>
 <p class="small"><a href="#" id="lupa">Forgot your password?</a></p>
 <p class="small"><span id="ask">New user?</span> <a href="#" id="sw"><b>Sign up here</b></a></p>
-<div id="in" hidden><p id="who"></p>
-<select id="zon" aria-label="Zon" style="width:88%;padding:12px;border-radius:12px;margin:8px 0;font-size:16px"></select>
-<p id="tarikh"></p>
-<div id="waktu" style="width:88%;margin:8px auto;color:#E8D9B0;font-size:18px"></div><button class="btn" type="button" id="out">Log keluar</button></div>
+<div id="in" hidden>
+<div id="hero"><b>🕌 Waktu Solat Ba</b><span id="who"></span></div>
+<div id="kad"><div><div id="tarikh"></div><div id="hij"></div>📍 Sabah</div><div>Seterusnya<div id="next"></div><div id="baki"></div></div></div>
+<div class="isi">
+<div class="bulat">
+<button type="button" data-i="kiblat"><span>🧭</span>Kiblat</button>
+<button type="button" data-i="solat"><span>🧎</span>Panduan</button>
+<button type="button" data-i="doa"><span>🤲</span>Doa</button>
+<button type="button" data-go="ujianh"><span>➕</span>Lagi</button>
+</div>
+<div class="kotak" id="info"></div>
+<select id="zon" aria-label="Zon" style="width:100%;padding:12px;border-radius:12px;margin-top:10px;font-size:16px"></select>
+<div id="waktu"></div>
+<h2>Bunyi Azan</h2><div class="kotak"><div id="azan"></div><small id="azanmsg">Azan berbunyi hanya semasa aplikasi ini terbuka.</small></div>
+<h2>Hadis Harian</h2><div class="kotak">❝ <b>Sabda Rasulullah ﷺ</b><br>Agama itu adalah nasihat.<br><small>(Riwayat Muslim)</small></div>
+<h2>Cadangan</h2><div class="kotak">Apa yang perlu ada dalam aplikasi Solat Ba?<textarea id="cad" rows="3" aria-label="Cadangan" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;font:inherit"></textarea><button class="btn" type="button" id="wa" style="width:100%">Hantar melalui WhatsApp</button></div>
+<div class="kotak" id="banner" hidden><div id="penaja"></div></div>
+<h2 id="ujianh">Halaman Penaja</h2><div class="grid" id="ujian"></div>
+<button class="btn" type="button" id="out">Log keluar</button>
+</div>
+<nav><button type="button" data-go="hero"><span>🏠</span>Utama</button><button type="button" data-go="zon"><span>🕌</span>Waktu</button><button type="button" data-i="doa"><span>🤲</span>Doa</button><button type="button" data-go="ujianh"><span>📣</span>Penaja</button></nav>
+</div>
 </div>
 <script>
 const pw=document.getElementById('pw');
@@ -64,6 +117,12 @@ const api=async(a,d)=>{
   const r=await fetch('/api/'+a,d&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});
   const j=await r.json(); if(!r.ok)throw new Error(j.error); return j;
 };
+// Tambah penaja di sini: ['Nama','https://...']
+const sponsors=[];
+const tests=[['HMS Homestay','https://itcc-eraamazing.netlify.app'],['KEDAIKU','https://kedaiku.netlify.app'],['Sistem Sekolah','https://school-hasilera.netlify.app/daftar-pengetua'],['ASIS Gigger','https://asis-gigger.netlify.app']];
+const links=(id,list)=>$(id).replaceChildren(...list.map(([n,u])=>Object.assign(document.createElement('a'),{textContent:n,href:u,target:'_blank',rel:'noopener'})));
+links('ujian',tests); links('penaja',sponsors);
+if(!sponsors.length)$('penaja').textContent='Ruang iklan penaja anda';
 const zones=['Sandakan','Beluran, Telupid','Lahad Datu, Semporna','Tawau, Kalabakan','Kudat, Kota Marudu','Gunung Kinabalu','Kota Kinabalu, Penampang, Putatan','Keningau, Tambunan','Beaufort, Tenom, Sipitang'];
 zones.forEach((n,i)=>$('zon').add(new Option(n,'SBH0'+(i+1))));
 $('zon').value='SBH07';
@@ -75,23 +134,78 @@ const times=async()=>{
     const t=await api('times?zone='+z);
     if(z!==$('zon').value)return;
     const now=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kuching',hour12:false});
-    const list=[['Subuh',t.fajr],['Syuruk',t.syuruk],['Zohor',t.dhuhr],['Asar',t.asr],['Maghrib',t.maghrib],['Isyak',t.isha]];
+    const list=[['Subuh',t.fajr],['Zohor',t.dhuhr],['Asar',t.asr],['Maghrib',t.maghrib],['Isyak',t.isha]];
     const next=list.findIndex(x=>x[1]>now);
-    $('tarikh').textContent=t.date;
+    $('tarikh').textContent=new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuching'});
+    hari=list;
+    const bln=['Muharam','Safar','Rabiulawal','Rabiulakhir','Jamadilawal','Jamadilakhir','Rejab','Syaaban','Ramadan','Syawal','Zulkaedah','Zulhijah'];
+    const h=(t.hijri||'').split('-'); $('hij').textContent=h.length===3?+h[2]+' '+bln[h[1]-1]+' '+h[0]+'H':'';
+    const min=x=>+x.slice(0,2)*60+ +x.slice(3,5);
+    const d=next<0?0:min(list[next][1])-min(now);
+    $('baki').textContent=next<0?'':'dalam '+Math.floor(d/60)+' jam '+d%60+' minit';
+    $('next').textContent=next<0?'Selesai untuk hari ini':list[next][0]+' '+list[next][1].slice(0,5);
     $('waktu').replaceChildren(...list.map(([n,v],i)=>{
       const d=document.createElement('div');
-      d.style.cssText='display:flex;justify-content:space-between;padding:10px 14px;border-radius:10px'+(i===next?';background:#D4A94E;color:#0B1E3A;font-weight:bold':'');
+      d.style.cssText=(i===next?'background:#D4A94E;font-weight:bold':'');
       d.append(Object.assign(document.createElement('span'),{textContent:n}),Object.assign(document.createElement('span'),{textContent:v.slice(0,5)}));
       return d;
     }));
   }catch{$('waktu').textContent='Waktu solat tidak dapat dimuatkan. Cuba lagi.'}
+};
+// Arah kiblat dikira dari Kota Kinabalu
+const rad=x=>x*Math.PI/180, dl=rad(39.826-116.07);
+const qibla=Math.round((Math.atan2(Math.sin(dl),Math.cos(rad(5.98))*Math.tan(rad(21.423))-Math.sin(rad(5.98))*Math.cos(dl))*180/Math.PI+360)%360);
+const info={
+  kiblat:'<b>Arah Kiblat</b><br>Lebih kurang '+qibla+'° dari utara (kiraan dari Kota Kinabalu). Guna kompas untuk cari arah.',
+  solat:'<b>Bilangan rakaat fardu</b><br>Subuh 2 · Zohor 4 · Asar 4 · Maghrib 3 · Isyak 4',
+  doa:'<b>Doa Harian</b><br>Tambah ilmu: <i>Rabbi zidni ilma</i><br>Ibu bapa: <i>Rabbirhamhuma kama rabbayani saghira</i><br>Sebelum tidur: <i>Bismika Allahumma ahya wa amut</i>'
+};
+document.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{$('info').innerHTML=info[x.dataset.i];$('info').scrollIntoView({behavior:'smooth',block:'center'})});
+document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>$(x.dataset.go).scrollIntoView({behavior:'smooth'}));
+let hari=[],ctx,lagu;
+const bunyi=[['azan','Azan biasa'],['azan-subuh','Azan Subuh'],['azan2','Azan 2'],['beep','Beep'],['getar','Getar'],['senyap','Senyap']];
+const baca=n=>{try{return localStorage.getItem('azan-'+n)}catch{return null}};
+const pilih={};
+const beep=()=>{
+  ctx=ctx||new AudioContext(); ctx.resume();
+  for(let i=0;i<3;i++){const o=ctx.createOscillator(),t=ctx.currentTime+i*.5;o.connect(ctx.destination);o.frequency.value=880;o.start(t);o.stop(t+.3)}
+};
+const main=v=>{
+  if(lagu)lagu.pause();
+  if(v==='senyap')return;
+  if(v==='getar'){if(navigator.vibrate)navigator.vibrate([500,200,500]);return}
+  if(v==='beep')return beep();
+  lagu=new Audio(v+'.mp3');
+  lagu.play().catch(()=>{$('azanmsg').textContent='Fail '+v+'.mp3 tidak dapat dimainkan. Bunyi beep digunakan.';beep()});
+};
+['Subuh','Zohor','Asar','Maghrib','Isyak'].forEach(n=>{
+  pilih[n]=baca(n)||(n==='Subuh'?'azan-subuh':'azan');
+  const row=document.createElement('div'); row.className='azan';
+  const sel=document.createElement('select'); sel.setAttribute('aria-label','Azan '+n);
+  bunyi.forEach(([v,t])=>sel.add(new Option(t,v))); sel.value=pilih[n];
+  sel.onchange=()=>{pilih[n]=sel.value;try{localStorage.setItem('azan-'+n,sel.value)}catch{}};
+  const uji=Object.assign(document.createElement('button'),{type:'button',textContent:'Uji',onclick:()=>main(sel.value)});
+  row.append(Object.assign(document.createElement('b'),{textContent:n}),sel,uji); $('azan').append(row);
+});
+let dah='';
+setInterval(()=>{
+  if($('in').hidden)return;
+  const d=new Date(),jam=d.toLocaleTimeString('en-GB',{timeZone:'Asia/Kuching',hour12:false}).slice(0,5);
+  const x=hari.find(h=>h[1].slice(0,5)===jam), kunci=d.toDateString()+jam;
+  if(x&&dah!==kunci){dah=kunci;main(pilih[x[0]]);times()}
+},15000);
+$('wa').onclick=()=>{
+  const t=$('cad').value.trim();
+  if(!t)return $('cad').focus();
+  window.open('https://wa.me/601162628090?text='+encodeURIComponent('Cadangan untuk Solat Ba: '+t),'_blank','noopener');
 };
 $('zon').onchange=()=>{try{localStorage.setItem('zon',$('zon').value)}catch{}times()};
 const show=no=>{
   if(no)times();
   $('f').hidden=!!no; $('in').hidden=!no;
   document.querySelectorAll('.small').forEach(x=>x.hidden=!!no);
-  $('who').textContent=no?'Anda sudah log masuk: +'+no:'';
+  $('who').textContent=no?'+'+no:'';
+  document.body.classList.toggle('masuk',!!no);
 };
 $('sw').onclick=e=>{
   e.preventDefault(); mode=mode==='login'?'register':'login'; const r=mode==='register';
