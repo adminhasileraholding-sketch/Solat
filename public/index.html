@@ -159,8 +159,8 @@ const main=v=>{
   if(v==='senyap')return;
   if(v==='getar'){if(navigator.vibrate)navigator.vibrate([500,200,500]);return}
   if(v==='beep')return beep();
-  lagu=new Audio(v+'.mp3');
-  lagu.play().catch(()=>{$('azanmsg').textContent='Fail '+v+'.mp3 tidak dapat dimainkan. Bunyi beep digunakan.';beep()});
+  lagu=new Audio(v+'.m4a');
+  lagu.play().catch(()=>{$('azanmsg').textContent='Fail '+v+'.m4a tidak dapat dimainkan. Bunyi beep digunakan.';beep()});
 };
 ['Subuh','Zohor','Asar','Maghrib','Isyak'].forEach(n=>{
   pilih[n]=baca(n)||(n==='Subuh'?'azan-subuh':'azan');
