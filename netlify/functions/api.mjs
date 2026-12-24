@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
 export const config = { path: "/api/*" };
 const DAY = 86400000;
@@ -14,7 +14,15 @@ function phone(v) {
   return /^60\d{8,10}$/.test(d) ? d : null;
 }
 
-export default async req => {
+export default async (req, context) => {
+  if (!new URL(req.url).pathname.endsWith("/digest")) return handle(req, context);
+  const res = req.method === "OPTIONS" ? new Response(null, { status: 204 }) : await handle(req, context);
+  res.headers.set("access-control-allow-origin", "*");
+  res.headers.set("access-control-allow-headers", "content-type");
+  return res;
+};
+
+const handle = async (req, context) => {
   const db = getStore({ name: "waktu-solat", consistency: "strong" });
   const action = new URL(req.url).pathname.split("/").pop();
   const token = /(?:^|; )sesi=([a-f0-9]{64})/.exec(req.headers.get("cookie") || "")?.[1];
@@ -43,6 +51,21 @@ export default async req => {
   }
 
   const body = await req.json().catch(() => null);
+  if (action === "digest") {
+    const admin = process.env.ADMIN_PASSWORD;
+    if (!admin) return reply({ error: "ADMIN_PASSWORD belum ditetapkan di Netlify." }, 503);
+    const key = "f/" + sha(context.ip || "x");
+    const f = await db.get(key, { type: "json" }) || { n: 0, until: 0 };
+    if (f.until > Date.now()) return reply({ error: "Terlalu banyak cubaan. Cuba lagi selepas 15 minit." }, 429);
+    if (!timingSafeEqual(Buffer.from(sha(String(body?.password || ""))), Buffer.from(sha(admin)))) {
+      await db.setJSON(key, f.n >= 4 ? { n: 0, until: Date.now() + 900000 } : { n: f.n + 1, until: 0 });
+      return reply({ error: "Password salah." }, 401);
+    }
+    await db.delete(key);
+    const { blobs } = await db.list({ prefix: "u/" });
+    const list = await Promise.all(blobs.map(async b => ({ phone: b.key.slice(2), since: (await db.get(b.key, { type: "json" }))?.since || 0 })));
+    return reply({ list: list.sort((x, y) => y.since - x.since) });
+  }
   const no = phone(body?.phone);
   if (action !== "login") return reply({ error: "Tidak dijumpai" }, 404);
   if (!no) return reply({ error: "Nombor telefon tidak sah." }, 400);
