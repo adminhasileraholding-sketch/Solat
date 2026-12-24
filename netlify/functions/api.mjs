@@ -21,6 +21,18 @@ export default async req => {
   const action = new URL(req.url).pathname.split("/").pop();
   const token = /(?:^|; )sesi=([a-f0-9]{64})/.exec(req.headers.get("cookie") || "")?.[1];
 
+  if (action === "times") {
+    const zone = new URL(req.url).searchParams.get("zone");
+    if (!/^SBH0[1-9]$/.test(zone || "")) return reply({ error: "Zon tidak sah" }, 400);
+    try {
+      const r = await fetch("https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat&period=today&zone=" + zone, { signal: AbortSignal.timeout(8000) });
+      const t = (await r.json()).prayerTime?.[0];
+      if (!t) throw new Error();
+      return reply(t);
+    } catch {
+      return reply({ error: "Waktu solat tidak tersedia" }, 502);
+    }
+  }
   if (action === "me") {
     const s = token && await db.get("s/" + sha(token), { type: "json" });
     return s && s.exp > Date.now() ? reply({ phone: s.phone }) : reply({ error: "Belum log masuk" }, 401);
