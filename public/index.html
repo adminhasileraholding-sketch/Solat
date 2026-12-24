@@ -2,6 +2,9 @@
 <html lang="ms" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Waktu Solat - Login</title>
 <meta name="claude:search" content="Halaman log masuk contoh untuk aplikasi Waktu Solat Bah. Pengguna memasukkan nombor telefon dan password, dengan pilihan tunjuk password dan senarai semak syarat password. Latar hijau dengan gerbang biru gelap.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1F6F50">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <style>
 *{box-sizing:border-box}
 :root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -93,6 +96,7 @@ nav span{display:block;font-size:22px}
 </div>
 <nav><button type="button" data-go="hero"><span>🏠</span>Utama</button><button type="button" data-go="zon"><span>🕌</span>Waktu</button><button type="button" data-i="doa"><span>🤲</span>Doa</button><button type="button" data-go="ujianh"><span>📣</span>Penaja</button></nav>
 </div>
+<button class="btn" type="button" id="pasang" hidden>📲 Pasang aplikasi</button>
 </div>
 <script>
 const $=i=>document.getElementById(i);
@@ -206,5 +210,10 @@ $('go').onclick=login; $('f').onsubmit=login;
 $('out').onclick=async()=>{try{await api('logout',{});show()}catch{msg('Log keluar gagal. Cuba lagi.')}};
 try{const t=localStorage.getItem('tel');if(t){$('tel').value=t;$('rem').checked=true}}catch{}
 api('me').then(j=>show(j.phone)).catch(()=>{});
+let tawaran;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();tawaran=e;document.getElementById('pasang').hidden=false});
+document.getElementById('pasang').onclick=async e=>{if(!tawaran)return;e.target.hidden=true;await tawaran.prompt();tawaran=null};
+addEventListener('appinstalled',()=>document.getElementById('pasang').hidden=true);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
 </body></html>
