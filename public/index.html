@@ -67,21 +67,10 @@ nav span{display:block;font-size:22px}
 <br>
 <form id="f" novalidate>
 <input id="tel" type="tel" autocomplete="username" placeholder="+60  Mobile number" aria-label="Mobile number">
-<input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
-<label><input type="checkbox" id="show"> Tunjuk password</label>
-<ul>
-<li id="r1">Sekurang-kurangnya 8 aksara</li>
-<li id="r2">Ada huruf besar (A-Z)</li>
-<li id="r3">Ada huruf kecil (a-z)</li>
-<li id="r4">Ada nombor (0-9)</li>
-<li id="r5">Ada simbol (cth. ! @ #)</li>
-</ul>
 <label><input type="checkbox" id="rem"> Remember my number</label>
-<button class="btn" type="button" id="go">Login</button>
+<button class="btn" type="button" id="go">Daftar / Masuk</button>
 <p id="msg" role="status"></p>
 </form>
-<p class="small"><a href="#" id="lupa">Forgot your password?</a></p>
-<p class="small"><span id="ask">New user?</span> <a href="#" id="sw"><b>Sign up here</b></a></p>
 <div id="in" hidden>
 <div id="hero"><b>🕌 Waktu Solat Ba</b><span id="who"></span></div>
 <div id="kad"><div><div id="tarikh"></div><div id="hij"></div>📍 Sabah</div><div>Seterusnya<div id="next"></div><div id="baki"></div></div></div>
@@ -106,12 +95,7 @@ nav span{display:block;font-size:22px}
 </div>
 </div>
 <script>
-const pw=document.getElementById('pw');
-document.getElementById('show').onchange=e=>pw.type=e.target.checked?'text':'password';
-const rules={r1:v=>v.length>=8,r2:v=>/[A-Z]/.test(v),r3:v=>/[a-z]/.test(v),r4:v=>/\d/.test(v),r5:v=>/[^A-Za-z0-9\s]/.test(v)};
-pw.oninput=()=>{for(const id in rules)document.getElementById(id).classList.toggle('ok',rules[id](pw.value))};
 const $=i=>document.getElementById(i);
-let mode='login';
 const msg=t=>$('msg').textContent=t;
 const api=async(a,d)=>{
   const r=await fetch('/api/'+a,d&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});
@@ -207,22 +191,14 @@ const show=no=>{
   $('who').textContent=no?'+'+no:'';
   document.body.classList.toggle('masuk',!!no);
 };
-$('sw').onclick=e=>{
-  e.preventDefault(); mode=mode==='login'?'register':'login'; const r=mode==='register';
-  $('go').textContent=$('ttl').textContent=r?'Sign up':'Login';
-  $('ask').textContent=r?'Sudah ada akaun?':'New user?';
-  $('sw').textContent=r?'Login':'Sign up here';
-  pw.autocomplete=r?'new-password':'current-password'; msg('');
-};
-$('lupa').onclick=e=>{e.preventDefault();msg('Reset password belum tersedia. Sila hubungi admin.')};
 const login=async e=>{
   e.preventDefault();
-  if(!$('tel').value.trim()||!pw.value)return msg('Sila isi nombor telefon dan password.');
+  if(!$('tel').value.trim())return msg('Sila isi nombor telefon.');
   $('go').disabled=true; msg('Sebentar...');
   try{
-    const j=await api(mode,{phone:$('tel').value,password:pw.value});
+    const j=await api('login',{phone:$('tel').value});
     try{$('rem').checked?localStorage.setItem('tel',$('tel').value):localStorage.removeItem('tel')}catch{}
-    pw.value=''; pw.oninput(); msg(''); show(j.phone);
+    msg(''); show(j.phone);
   }catch(x){msg(x instanceof SyntaxError||x instanceof TypeError?'Server tidak dapat dihubungi.':x.message)}
   $('go').disabled=false;
 };
