@@ -160,7 +160,7 @@ const logA=(u,a,d)=>{DB.log=DB.log||[];DB.log.push({masa:Date.now(),oleh:u.id,ak
 const digNext=()=>'DIGEST-'+String(Math.max(0,...DB.users.filter(x=>/^DIGEST-?\d+$/.test(x.id)).map(x=>parseInt(x.id.replace(/\D/g,''))))+1).padStart(3,'0');
 const genPw=()=>{const up='ABCDEFGHJKLMNPQRSTUVWXYZ',lo='abcdefghijkmnpqrstuvwxyz',nu='23456789',sy='!@#$%^&*',al=up+lo+nu+sy,pk=s=>s[rnd(s.length)],a=[pk(up),pk(lo),pk(nu),pk(sy)];while(a.length<12)a.push(pk(al));for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.join('')};
 const pautanLap=tk=>CFG.mode==='demo'?location.origin+location.pathname+'#LAPOR-'+tk:CFG.domain+'/daftar-pengetua?ref=LAPOR-'+tk;
-const dnav=()=>{const u=U(),t=[['lapor','Laporan'],['hs','Homestay'],...(u.role==='digest'?[['solat','Solat Ba'],['urus','Urus'],['set','Tetapan']]:[])];return `<div class='tb' style='position:static;margin:0 0 12px'>${t.map(([k,l])=>`<button data-a='dtab' data-t='${k}' class='${(u.role==='digest_staf'&&dtab!=='hs'?'lapor':dtab)===k?'on':''}'>${l}</button>`).join('')}</div>`};
+const dnav=()=>{const u=U(),t=[['lapor','Laporan'],['hs','Homestay'],...(u.role==='digest'?[['solat','Solat Bah'],['urus','Urus'],['set','Tetapan']]:[])];return `<div class='tb' style='position:static;margin:0 0 12px'>${t.map(([k,l])=>`<button data-a='dtab' data-t='${k}' class='${(u.role==='digest_staf'&&dtab!=='hs'?'lapor':dtab)===k?'on':''}'>${l}</button>`).join('')}</div>`};
 const vRepB=kod=>{const p=DB.users.find(x=>x.role==='pengetua'&&x.kodSekolah===kod);if(!p)return '';const ms=act(kod,'murid').length,gs=act(kod,'guru').length,as=ASR(kod),h=new Set(today(kod,['Sekolah In']).map(r=>r.uid)).size,gh=new Set(today(kod,['mulaKelas']).map(r=>r.uid)).size;
  return `<div class='c'><h3>Laporan B: ${esc(p.namaSekolah)}</h3>${row('Kod',esc(kod))}${row('Asrama',as?'Ada':'Tiada')}${row('Murid',ms)}${row('Guru',gs)}${row('Kadar bil / murid',rm(as?CFG.kadarAsrama:CFG.kadarBiasa))}${row('Bil',`<b>${rm(bilSen(kod))}</b>`)}${row('Kehadiran murid hari ini',ms?Math.round(h*100/ms)+'%':'-')}${row('Kehadiran guru hari ini',gs?Math.round(gh*100/gs)+'%':'-')}</div>`};
 const vLapor=()=>{const tk=getRef().slice(6),p=DB.pautan.find(x=>x.t===tk);if(!p||p.batal||Date.now()>p.exp)return `<div class='c'><h2>Pautan tidak sah</h2><p class='mu'>Pautan ini telah tamat tempoh atau dibatalkan.</p></div>`;return `<div class='c wn'>Laporan baca sahaja. Tiada nama murid. Tamat ${tm(p.exp)}.</div>`+vRepB(p.kod)};
@@ -306,7 +306,7 @@ async isiContoh(){const u=U();if(u?.role!=='pengetua'||CFG.mode!=='demo')return;
  [['guru','kantin',4],['murid','kantin',5],['murid','asrama',3],['warden','asrama',4]].forEach(([p,j,sk],i)=>DB.nilai.push({uid:'demo'+i,peranan:p,kod:k,jenis:j,skor:sk,komen:'',hari:'demo'+i,masa:m(48)}));
  DB.menu[menuKey(k)]=['Roti & teh','Nasi, ayam goreng, sayur','Kuih & air','Nasi, ikan, sup'];save();toast('Data contoh dicipta. Password semua: Demo@1234');go('dash')},
 menu(){const u=U();if(u?.role!=='katering')return;DB.menu[menuKey(u.kodSekolah)]=MEAL.map((_,i)=>$('mn'+i).value.trim().slice(0,80));save();toast('Menu disimpan');go('dash')}};
-const vSolat=()=>`<div class="c"><h2>Solat Ba: Telefon Berdaftar</h2><p class="mu">Data sebenar dari server Solat Ba (bukan demo).</p>${pwf('sbp','Password Digest Solat Ba',1)}<p id="er" class="er"></p><button data-a="solat">Lihat senarai</button><div id="sbl"></div></div>`;
+const vSolat=()=>`<div class="c"><h2>Solat Bah: Telefon Berdaftar</h2><p class="mu">Data sebenar dari server Solat Bah (bukan demo).</p>${pwf('sbp','Password Digest Solat Bah',1)}<p id="er" class="er"></p><button data-a="solat">Lihat senarai</button><div id="sbl"></div></div>`;
 A.solat=async()=>{
   say('Sebentar...',1); $('sbl').innerHTML='';
   try{
@@ -314,7 +314,7 @@ A.solat=async()=>{
     const j=await r.json(); if(!r.ok)return say(j.error);
     say('Jumlah berdaftar: '+j.list.length,1);
     $('sbl').innerHTML='<table><tr><th>Bil</th><th>Telefon</th><th>Daftar</th></tr>'+j.list.map((x,i)=>`<tr><td>${i+1}</td><td>+${esc(x.phone)}</td><td>${x.since?new Date(x.since).toLocaleDateString('ms-MY'):'-'}</td></tr>`).join('')+'</table>';
-  }catch(e){say('Server Solat Ba tidak dapat dihubungi.')}
+  }catch(e){say('Server Solat Bah tidak dapat dihubungi.')}
 };
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;if(PV&&!['tile','back','out','nav','ptab'].includes(b.dataset.a))return toast('Mod pratonton: hanya lihat');b.disabled=true;try{await A[b.dataset.a](b)}finally{b.disabled=false}});
 const paint=id=>{const i=$(id),u=$('rl-'+id);if(u)u.innerHTML=rules.map(([t,fn])=>{const y=fn(i.value);return`<li class="${y?'y':''}">${y?'✓':'✗'} ${t}</li>`}).join('')};
